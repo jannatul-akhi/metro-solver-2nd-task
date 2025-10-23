@@ -1,11 +1,19 @@
 import React, { useState } from "react";
 import { AlertItem } from "@/interfaces/dashboard";
 import StatusBadge from "./StatusBadge";
-import { FiChevronDown } from "react-icons/fi";
+import { FiChevronDown, FiAlertTriangle, FiAlertCircle, FiCheckCircle, FiInfo } from "react-icons/fi";
 
 interface Props {
   items: AlertItem[];
 }
+
+// Icon mapping for different alert types
+const iconMap: Record<string, { Icon: React.ComponentType<{ className?: string }>; bgColor: string; iconColor: string }> = {
+  Critical: { Icon: FiAlertTriangle, bgColor: "bg-[#F7F7F7]", iconColor: "text-[#10192A]" },
+  Warning: { Icon: FiAlertCircle, bgColor: "bg-[#F7F7F7]", iconColor: "text-[#10192A]" }, 
+  Approved: { Icon: FiCheckCircle, bgColor: "bg-[#F7F7F7]", iconColor: "text-[#10192A]" },
+  Info: { Icon: FiInfo, bgColor: "bg-[#10192A]", iconColor: "text-blue-600" },
+};
 
 const AlertsList: React.FC<Props> = ({ items }) => {
     const [period, setPeriod] = useState<"Daily" | "Weekly" | "Monthly" | "Quarterly" | "Yearly">("Monthly");
@@ -49,17 +57,29 @@ const AlertsList: React.FC<Props> = ({ items }) => {
       <div className="rounded-xl border border-accent bg-white p-4">
      
       <ul className="mt-4 space-y-3">
-        {items.map((a) => (
-          <li key={a.id} className="flex items-center justify-between rounded-lg border border-gray-200 p-3">
-            <div>
-              <p className="text-sm font-medium text-gray-900">
-                {a.title} <span className="ml-2"><StatusBadge status={a.status} /></span>
-              </p>
-              <p className="text-xs text-gray-500">{a.description}</p>
-            </div>
-            <span className="text-xs text-gray-400">{a.timeAgo}</span>
-          </li>
-        ))}
+        {items.map((a) => {
+          const iconConfig = iconMap[a.status] || iconMap.Info;
+          const { Icon, bgColor, iconColor } = iconConfig;
+          
+          return (
+            <li key={a.id} className="flex items-center justify-between rounded-lg border border-gray-200 p-3">
+              <div className="flex items-start gap-3">
+                {/* Icon */}
+                <div className={`flex items-center justify-center w-10 h-10 rounded-full ${bgColor}`}>
+                  <Icon className={`w-5 h-5 ${iconColor}`} />
+                </div>
+                {/* Content */}
+                <div>
+                  <p className="text-sm font-medium text-gray-900">
+                    {a.title} <span className="ml-2"><StatusBadge status={a.status} /></span>
+                  </p>
+                  <p className="text-xs text-gray-500">{a.description}</p>
+                </div>
+              </div>
+              <span className="text-xs font-medium text-black bg-[#F7F7F7] px-2 py-1 rounded-full">{a.timeAgo}</span>
+            </li>
+          );
+        })}
       </ul>
     </div>
     </div>
